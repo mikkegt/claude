@@ -6,11 +6,11 @@
 
 Gemini は Antigravity CLI（`agy`、Homebrew の cask `antigravity-cli`）で呼ぶ。Homebrew の formula `gemini-cli` は上流のサポートが終わり、2026-12-18 に無効になるので使わない。
 
-    agy -p "<問い>" --model gemini-3.8-flash-high --mode plan --settings <agy-readonly.json の絶対パス> --print-timeout 300s
+    agy -p "<問い>" --model gemini-4-hydrogen-high --mode plan --settings <agy-readonly.json の絶対パス> --print-timeout 300s
 
 - `-p` は一度だけ問いを投げて答えを表示する。`--mode plan` でファイルを書き換えさせない
 - `-p` ではツールの許可を聞けないので、ファイルを読ませるときは `--settings` で許可を渡す。許可のファイルは、`~/.claude/rules` のリンク先リポジトリにある `snippets/agy-readonly.json` で、読む・一覧する・検索するだけを許可する。絶対パスは `readlink ~/.claude/rules` で引いたリンク先の、`rules` を `snippets/agy-readonly.json` に置き換えて作る。`--settings` に JSON を直接書くと、Bash の静的解析が承認待ちにするので、ファイルで渡す
-- 使えるモデルは `agy models` で見る。2026-11-17 の時点で Gemini は `gemini-3.8-flash-{high,medium,low}` だけだった。一覧にある Claude のモデルは、Claude と独立した視点にならないので使わない
+- 使えるモデルは `agy models` で見る。2026-12-05 の時点で Gemini は `gemini-4-hydrogen-{xhigh,high,medium,low}` だけだった（2026-11-17 は `gemini-3.8-flash-*` で、2026-12-05 には一覧から消えていた）。一覧にある Claude のモデルは、Claude と独立した視点にならないので使わない
 - サインインはユーザーが `agy` を引数なしで起動して行う。サインインしていないと `agy models` がエラーになる
 
 Codex は `codex exec` で呼ぶ。
