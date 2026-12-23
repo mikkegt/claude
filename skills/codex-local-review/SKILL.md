@@ -1,4 +1,5 @@
 ---
+name: codex-local-review
 description: Local Codex review of a diff BEFORE it becomes a PR — no GitHub round-trip. Runs Codex read-only over the working-tree or branch diff, forces an explicit verdict, then YOU evaluate each finding and apply only what survives. Use when the user says "localでcodexレビュー", "codexに見てもらって", "PR前にcodexで確認", "これ副作用ない？安全？", "second opinion", or before committing anything sensitive (payments, auth, security rules, irreversible/destructive operations). For an OPEN GitHub PR where Codex posts comments and you converge over iterations, use codex-cross-review instead.
 ---
 
@@ -37,7 +38,7 @@ Decide explicitly and tell the user what you're reviewing:
 `--sandbox read-only` is mandatory: this is a review, Codex must not edit files.
 
 ```bash
-codex exec --sandbox read-only "Review ONLY the uncommitted change in this repo. Run \`git diff <paths>\` to see it, and read the surrounding code for context. Do NOT modify any files.
+timeout 1200 codex exec --sandbox read-only -o <answer file> < /dev/null 2> <stderr file> "Review ONLY the uncommitted change in this repo. Run \`git diff <paths>\` to see it, and read the surrounding code for context. Do NOT modify any files.
 
 Context: <what the change is for, and WHY — Codex cannot infer intent from the diff>
 
@@ -49,13 +50,19 @@ Evaluate strictly:
 End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list."
 ```
 
+The call shape matters (learned in receptron/centaur, `docs/codex-cli.md`):
+
+- `< /dev/null` — without a terminal, Codex can wait on stdin forever.
+- `timeout` — turns a hang into exit code 124. Run it with `run_in_background`; a review can outlast the foreground limit.
+- An empty answer is NOT "no findings". Check the exit code and the stderr file before trusting it.
+
 Three things make or break this call:
 
 - **Give it the intent.** A diff alone doesn't say what invariant you're protecting. State the bug being fixed and what must stay unchanged.
 - **Ask specific questions, not "review this".** Generic prompts get generic answers. Ask the things you actually fear: is the happy path byte-identical? does a retry double-execute a side effect? does removing this throw swallow an error that should fail? is the guard nesting right?
 - **Force the verdict marker.** Without the contract you get prose you can't act on.
 
-Codex output is long — `| tail -60` to get the findings + verdict.
+The findings and the verdict are in the `-o` file.
 
 ### 4. YOU evaluate every finding
 

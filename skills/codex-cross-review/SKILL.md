@@ -1,4 +1,5 @@
 ---
+name: codex-cross-review
 description: Dual-reviewer loop on a GitHub PR. User pastes a PR URL or number; you invoke Codex to review and post findings, then YOU critically evaluate each finding (necessity, side effects, missing related issues), apply valid fixes, re-request Codex, and repeat until both reviewers agree. Throughout the loop you monitor CI, sync main, and resolve conflicts. Merge only when both reviewers are OK and CI is green.
 ---
 
@@ -28,7 +29,9 @@ Keep a per-iteration state file at `/tmp/codex-cross-review-<N>/iteration-<k>.js
 Run Codex non-interactively with an explicit verdict contract:
 
 ```bash
-codex exec --sandbox workspace-write \
+timeout 2400 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' \
+  -o <answer file> < /dev/null 2> <stderr file> \
   "Review PR #<N> at https://github.com/<owner>/<repo>/pull/<N>.
 
    Use the gh CLI to inspect the diff, then post inline review comments on specific lines via:
@@ -51,6 +54,13 @@ codex exec --sandbox workspace-write \
 
    Do not apply any fixes yourself — only review and post findings."
 ```
+
+The call shape matters (learned in receptron/centaur, `docs/codex-cli.md`):
+
+- `< /dev/null` — without a terminal, Codex can wait on stdin forever.
+- `timeout` — turns a hang into exit code 124. Run it with `run_in_background`; a review can outlast the foreground limit.
+- An empty answer is NOT "no findings". Check the exit code and the stderr file before trusting it.
+- `network_access=true` — `workspace-write` alone has no network, so `gh` cannot read the PR or post the verdict. It also lets commands Codex runs reach any host: use this only on a PR whose code you trust.
 
 Wait for `codex exec` to finish. If it errors out, record and stop the loop (ask user to rerun manually).
 

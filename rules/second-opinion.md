@@ -15,9 +15,12 @@ Gemini は Antigravity CLI（`agy`、Homebrew の cask `antigravity-cli`）で�
 
 Codex は `codex exec` で呼ぶ。
 
-    codex exec --sandbox read-only --skip-git-repo-check -o <答えの出力ファイル> "<問い>"
+    timeout 1200 codex exec --sandbox read-only --skip-git-repo-check -o <答えの出力ファイル> "<問い>" < /dev/null 2> <エラーの出力ファイル>
 
 - `--sandbox read-only` でファイルを書き換えさせない。答えは `-o` のファイルに出る
+- MUST `< /dev/null` を付ける。端末につながっていない呼び出しでは、標準入力を待ったまま止まることがある（receptron/centaur の `docs/codex-cli.md` に書かれた事例）
+- MUST `timeout` を付ける。止まっても終了コード 124 で分かる
+- MUST 答えが空なら「指摘なし」と扱わず、終了コードとエラーの出力ファイルを読む
 
 ## 進め方
 

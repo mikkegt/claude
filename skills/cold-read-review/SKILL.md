@@ -16,7 +16,7 @@ description: 人が読む・聞く文を、前提を知らない別のモデル�
 2. 問いのファイルを書く。雛形は同じフォルダの `question-template.md`。読み手が誰か（店主、新しく入ったエンジニアなど）と、目で読むか耳で聞くかを書き換える
 3. Gemini と Codex に同じ問いを渡す。時間がかかるので `run_in_background` で並べて走らせる。呼び方は `rules/second-opinion.md`。Gemini のモデル名は `rules/second-opinion.md` のものを使い、無ければ `agy models` で確かめる
 
-       codex exec --sandbox read-only --skip-git-repo-check -o <答えの出力ファイル> "<問いのファイル>を読んで、書かれた問いに答えてください"
+       timeout 1200 codex exec --sandbox read-only --skip-git-repo-check -o <答えの出力ファイル> "<問いのファイル>を読んで、書かれた問いに答えてください" < /dev/null 2> <エラーの出力ファイル>
        agy -p "<問いのファイル>を読んで、書かれた問いに答えてください" --model gemini-4-hydrogen-high --mode plan --settings <agy-readonly.json の絶対パス> --print-timeout 300s > <答えの出力ファイル>
 
 4. 2 つの答えを並べ、次の 3 つに分けてユーザーに見せる。指摘ごとに行番号と文を添える
