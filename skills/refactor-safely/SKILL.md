@@ -1,4 +1,5 @@
 ---
+name: refactor-safely
 description: Refactor code without changing behaviour by accident — extractions, moves, decompositions, deletions, "simplifications". Use when splitting a large function, lifting a rule into a module, unifying duplicated code, clearing a lint backlog, putting a schema on an untyped boundary, or making any change whose whole claim is "this behaves the same". Covers proving equivalence by running both versions, the failure shapes moved code actually has, mutation-verifying every test you write, and the traps in the tooling that make a broken change look green.
 ---
 
